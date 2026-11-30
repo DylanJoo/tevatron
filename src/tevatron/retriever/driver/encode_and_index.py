@@ -63,15 +63,24 @@ def sample_train_set(data_args, index_args):
     """Uniform sample of the dataset, or -- with --index_train_files -- the same number of passages from each file."""
     rng = np.random.default_rng(42)
     if index_args.index_train_files is None:
-        datasets = [EncodeDataset(data_args=data_args)]
+        datasets = [EncodeDataset(data_args=data_args)] # original setup NOTE: is this required?
     else:
-        files = sorted(glob.glob(index_args.index_train_files))
+        files = sorted(glob.glob(index_args.index_train_files)) # all the shards
         if not files:
             raise FileNotFoundError(f'No files match {index_args.index_train_files}')
-        datasets = [EncodeDataset(data_args=replace(data_args, dataset_path=f, dataset_number_of_shards=1, dataset_shard_index=0))
-                    for f in files]
+        datasets = [EncodeDataset(
+            data_args=replace(
+                data_args, 
+                dataset_path=f, 
+                dataset_number_of_shards=1, 
+                dataset_shard_index=0
+            ) # replace each file as individual corpus
+        ) for f in files]
+
     per_dataset = -(-index_args.index_train_size // len(datasets))  # ceil
     subsets = []
+
+    # Unifor sampled and concatenated
     for dataset in datasets:
         sample = np.sort(rng.choice(len(dataset), size=min(per_dataset, len(dataset)), replace=False))
         subsets.append(Subset(dataset, sample.tolist()))

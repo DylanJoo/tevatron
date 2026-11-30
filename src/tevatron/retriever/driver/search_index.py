@@ -36,10 +36,14 @@ def search_shards(index_files, q_reps, depth):
             index_bytes, lookup = pickle.load(f)
         index = faiss.deserialize_index(index_bytes)
         del index_bytes
-        s, i = index.search(q_reps, depth)
+        s, i = index.search(q_reps, depth) # score and row number in the table
         lookup = np.asarray(lookup, dtype=object)
+
+        # row number to docids 
         s_ids = np.where(i >= 0, lookup[np.maximum(i, 0)], '')
         s = np.where(i >= 0, s, -np.inf)
+
+        # concatenate them
         all_s, all_ids = np.concatenate([scores, s], axis=1), np.concatenate([ids, s_ids], axis=1)
         top = np.argsort(-all_s, axis=1, kind='stable')[:, :depth]
         scores, ids = np.take_along_axis(all_s, top, axis=1), np.take_along_axis(all_ids, top, axis=1)

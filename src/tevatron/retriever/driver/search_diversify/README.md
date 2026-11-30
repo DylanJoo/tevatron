@@ -54,6 +54,8 @@ python -m tevatron.retriever.driver.diversify.mqr --query_reps subq.pkl --passag
 | *(unset)* | no fusion; returns per-sub-query rankings with the original IDs |
 | `score-sum` | sum of its dense scores over all sub-queries |
 | `ranklist-round-robin` | interleave the sub-query rankings, taking one new doc per sub-query per round; score = `1/(position+1)` |
-| `ranklist-reciprocal-fusion` | `Σ 1/(rank+1)` over sub-queries (RRF with `k=0`) |
+| `ranklist-reciprocal-fusion` | `Σ 1/(60 + rank)` over sub-queries (RRF with `k=60`, rank from 1) |
 
-3. **Output:** one ranking per parent `qid`.
+3. **Output:** one ranking per parent `qid`. With `--save_text`, `mqr.py` writes a TREC run
+   (`qid Q0 docid rank score run_name`, tag from `--run_name`, default `mqr`), cut to the top `--depth` per query
+   (fusion can return the union of the sub-queries' lists).
